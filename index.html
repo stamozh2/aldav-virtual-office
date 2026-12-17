@@ -300,35 +300,61 @@ renderer.domElement.addEventListener('click',event=>{
  }
 });
 
+
 function animate(){
  requestAnimationFrame(animate);
- const time=performance.now()*.004;
+ const time=performance.now()*.005;
+
  employees.forEach(p=>{
   const data=p.userData;
+  const parts=data.parts;
+  let walking=false;
+
   if(data.target){
    const dx=data.target.x-p.position.x;
    const dz=data.target.z-p.position.z;
    const distance=Math.hypot(dx,dz);
+
    if(distance>.08){
+    walking=true;
     p.position.x+=dx*.025;
     p.position.z+=dz*.025;
     p.rotation.y=Math.atan2(dx,dz);
-    p.children.forEach((part,i)=>{
-     if(i>=4)part.rotation.x=Math.sin(time*3+i)*.35;
-    });
    }else{
     data.target=null;
    }
   }
-  if(data.working){
-   p.position.y=Math.abs(Math.sin(time*2))*.035;
-  }else{
-   p.position.y=0;
+
+  if(parts){
+   if(walking){
+    parts.legs.forEach((leg,i)=>{
+     leg.rotation.x=Math.sin(time*4+i*Math.PI)*.55;
+    });
+    parts.arms.forEach((arm,i)=>{
+     arm.pivot.rotation.x=Math.sin(time*4+i*Math.PI)*.4;
+    });
+   }else if(data.working){
+    parts.legs.forEach(leg=>leg.rotation.x=0);
+    parts.arms.forEach(arm=>{
+     arm.pivot.rotation.x=-.35+Math.sin(time*3)*.12;
+     arm.elbow.rotation.x=-.35;
+    });
+   }else{
+    parts.legs.forEach(leg=>leg.rotation.x=0);
+    parts.arms.forEach(arm=>{
+     arm.pivot.rotation.x=0;
+     arm.elbow.rotation.x=0;
+    });
+   }
   }
+
+  p.position.y=0;
  });
+
  renderer.render(scene,camera);
 }
 animate();
+
 
 window.addEventListener('resize',()=>{
  const w=world.clientWidth,h=world.clientHeight;
