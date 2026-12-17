@@ -132,53 +132,45 @@ scene.add(carpet);
 // Meja dan kursi
 function makeDesk(x,z,color){
  const group=new THREE.Group();
- const top=new THREE.Mesh(
-  new THREE.BoxGeometry(2,.18,1),
-  new THREE.MeshStandardMaterial({color})
- );
- top.position.y=1.15;
- group.add(top);
- const legs=new THREE.Mesh(
-  new THREE.BoxGeometry(1.7,.95,.8),
-  new THREE.MeshStandardMaterial({color:0x586b7c})
- );
- legs.position.y=.55;
- group.add(legs);
- // Laptop di atas meja: alas, keyboard, trackpad, engsel, dan layar terbuka.
+ const wood=new THREE.MeshStandardMaterial({color});
+ const metal=new THREE.MeshStandardMaterial({color:0x586b7c,metalness:.25,roughness:.65});
+ const top=new THREE.Mesh(new THREE.BoxGeometry(2,.18,1),wood);
+ top.position.y=1.15; top.castShadow=true; top.receiveShadow=true; group.add(top);
+ // Kaki meja di empat sudut agar ruang kaki tetap terbuka.
+ for(const dx of [-.82,.82]) for(const dz of [-.36,.36]){
+  const leg=new THREE.Mesh(new THREE.BoxGeometry(.09,1.05,.09),metal);
+  leg.position.set(dx,.55,dz); leg.castShadow=true; group.add(leg);
+ }
+ // Laptop di sisi belakang meja, layar menghadap pegawai.
  const laptop=new THREE.Group();
- const laptopBody=new THREE.Mesh(
-  new THREE.BoxGeometry(.82,.055,.55),
-  new THREE.MeshStandardMaterial({color:0x9aa9b8,metalness:.55,roughness:.38})
- );
- laptopBody.position.set(0,1.27,-.12); laptop.add(laptopBody);
- const keyboard=new THREE.Mesh(
-  new THREE.BoxGeometry(.67,.012,.29),
-  new THREE.MeshStandardMaterial({color:0x263545,roughness:.7})
- );
- keyboard.position.set(0,1.305,-.19); laptop.add(keyboard);
- const trackpad=new THREE.Mesh(
-  new THREE.BoxGeometry(.20,.009,.12),
-  new THREE.MeshStandardMaterial({color:0xc5d0d9,metalness:.25,roughness:.5})
- );
- trackpad.position.set(0,1.306,.035); laptop.add(trackpad);
- const hinge=new THREE.Mesh(
-  new THREE.BoxGeometry(.76,.035,.035),
-  new THREE.MeshStandardMaterial({color:0x657789,metalness:.55,roughness:.4})
- );
+ const silver=new THREE.MeshStandardMaterial({color:0x9aa9b8,metalness:.55,roughness:.38});
+ const dark=new THREE.MeshStandardMaterial({color:0x263545,roughness:.7});
+ const body=new THREE.Mesh(new THREE.BoxGeometry(.92,.055,.58),silver);
+ body.position.set(0,1.27,-.10); laptop.add(body);
+ const keyboard=new THREE.Mesh(new THREE.BoxGeometry(.76,.012,.30),dark);
+ keyboard.position.set(0,1.305,-.16); laptop.add(keyboard);
+ const trackpad=new THREE.Mesh(new THREE.BoxGeometry(.22,.009,.12),silver);
+ trackpad.position.set(0,1.306,.07); laptop.add(trackpad);
+ const hinge=new THREE.Mesh(new THREE.BoxGeometry(.86,.035,.035),metal);
  hinge.position.set(0,1.31,-.39); laptop.add(hinge);
- const laptopScreen=new THREE.Mesh(
-  new THREE.BoxGeometry(.78,.48,.045),
-  new THREE.MeshStandardMaterial({color:0x26394c,metalness:.25,roughness:.35})
- );
- laptopScreen.position.set(0,1.53,-.405); laptopScreen.rotation.x=-.12; laptop.add(laptopScreen);
- const display=new THREE.Mesh(
-  new THREE.BoxGeometry(.70,.395,.012),
-  new THREE.MeshStandardMaterial({color:0x48b9df,emissive:0x123b55,emissiveIntensity:.55,roughness:.3})
- );
- display.position.set(0,1.535,-.377); display.rotation.x=-.12; laptop.add(display);
+ const screen=new THREE.Mesh(new THREE.BoxGeometry(.86,.52,.045),dark);
+ screen.position.set(0,1.55,-.405); screen.rotation.x=-.12; laptop.add(screen);
+ const display=new THREE.Mesh(new THREE.BoxGeometry(.77,.43,.012),
+  new THREE.MeshStandardMaterial({color:0x48b9df,emissive:0x123b55,emissiveIntensity:.55}));
+ display.position.set(0,1.555,-.377); display.rotation.x=-.12; laptop.add(display);
  group.add(laptop);
- group.position.set(x,0,z);
- scene.add(group);
+ // Kursi di sisi depan meja, tepat di belakang posisi pegawai.
+ const chair=new THREE.Group();
+ const seat=new THREE.Mesh(new THREE.BoxGeometry(.82,.14,.78),new THREE.MeshStandardMaterial({color:0x344b63}));
+ seat.position.set(0,.68,0); chair.add(seat);
+ const back=new THREE.Mesh(new THREE.BoxGeometry(.82,.95,.14),new THREE.MeshStandardMaterial({color:0x405d78}));
+ back.position.set(0,1.12,.34); chair.add(back);
+ for(const dx of [-.31,.31]) for(const dz of [-.27,.27]){
+  const support=new THREE.Mesh(new THREE.BoxGeometry(.07,.62,.07),metal);
+  support.position.set(dx,.34,dz); chair.add(support);
+ }
+ chair.position.set(0,0,1.12); group.add(chair);
+ group.position.set(x,0,z); scene.add(group);
 }
 
 const staffData=[
@@ -279,8 +271,13 @@ function makePerson(data){
   }
   part(new THREE.BoxGeometry(.055,.012,.012),tie,person,0,1.94,.302);
  }
+ // Pose duduk: badan turun ke kursi, kaki menjulur ke bawah meja,
+ // dan wajah menghadap laptop di depan pegawai.
+ for(const arm of arms){ arm.pivot.rotation.x=-0.48; arm.elbow.rotation.x=-0.18; }
+ for(const leg of legs){ leg.rotation.x=-Math.PI/2; leg.position.y=.69; }
  person.scale.set(isWoman?.96:1.04,isWoman?.98:1.06,1);
- person.position.set(data.x,0,data.z);
+ person.rotation.y=Math.PI;
+ person.position.set(data.x,-.28,data.z+1.12);
  person.userData={...data,target:null,working:false,phase:Math.random()*6,parts:{arms,legs}};
  scene.add(person); employees.push(person); return person;
 }
