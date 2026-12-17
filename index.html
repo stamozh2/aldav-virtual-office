@@ -276,8 +276,8 @@ function makePerson(data){
  for(const arm of arms){ arm.pivot.rotation.x=-0.48; arm.elbow.rotation.x=-0.18; }
  for(const leg of legs){ leg.rotation.x=-Math.PI/2; leg.position.y=.69; }
  person.scale.set(isWoman?.96:1.04,isWoman?.98:1.06,1);
- person.rotation.y=Math.PI;
- person.position.set(data.x,-.28,data.z+1.12);
+ person.rotation.y=2.72;
+ person.position.set(data.x,0,data.z+1.12);
  person.userData={...data,target:null,working:false,phase:Math.random()*6,parts:{arms,legs}};
  scene.add(person); employees.push(person); return person;
 }
@@ -315,7 +315,7 @@ window.assignTask=function(){
  };
  tasks.push(task);
  selected.userData.target=new THREE.Vector3(
-  selected.userData.x,0,selected.userData.z+.8
+  selected.userData.x,0,selected.userData.z+1.12
  );
  selected.userData.working=true;
  renderTasks();
@@ -360,7 +360,7 @@ window.callMeeting=function(){
 window.returnToDesk=function(){
  employees.forEach(p=>{
   p.userData.target=new THREE.Vector3(
-   p.userData.x,0,p.userData.z
+   p.userData.x,0,p.userData.z+1.12
   );
  });
 };
@@ -417,15 +417,15 @@ function animate(){
      arm.pivot.rotation.x=Math.sin(time*4+i*Math.PI)*.4;
     });
    }else if(data.working){
-    parts.legs.forEach(leg=>leg.rotation.x=0);
+    parts.legs.forEach(leg=>leg.rotation.x=-Math.PI/2);
     parts.arms.forEach(arm=>{
-     arm.pivot.rotation.x=-.35+Math.sin(time*3)*.12;
+     arm.pivot.rotation.x=-.48+Math.sin(time*3)*.06;
      arm.elbow.rotation.x=-.35;
     });
    }else{
-    parts.legs.forEach(leg=>leg.rotation.x=0);
+    parts.legs.forEach(leg=>leg.rotation.x=-Math.PI/2);
     parts.arms.forEach(arm=>{
-     arm.pivot.rotation.x=0;
+     arm.pivot.rotation.x=-.48;
      arm.elbow.rotation.x=0;
     });
    }
