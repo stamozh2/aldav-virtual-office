@@ -4,286 +4,338 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ALDAV Virtual Office</title>
+<title>ALDAV Virtual Office 3D</title>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:#eaf2ff;font-family:Arial,sans-serif}
-header{padding:15px 20px;background:#17243a;border-bottom:1px solid #30415e;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.logo{font-size:21px;font-weight:bold;letter-spacing:2px;color:#65baff}
-.logo small{display:block;font-size:10px;color:#b6c8df;letter-spacing:3px;margin-top:4px}
-.status{font-size:12px;color:#70e2ad}
-main{max-width:1250px;margin:auto;padding:16px}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-button{border:1px solid #456080;background:#233650;color:white;padding:10px 14px;border-radius:8px;cursor:pointer}
-button:hover{background:#315278}
-button.primary{background:#087cc4;border-color:#087cc4}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px}
-.stage{background:#17243a;border:1px solid #30415e;border-radius:12px;padding:8px;overflow:hidden}
-canvas{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:pointer}
-.panel{background:#17243a;border:1px solid #30415e;border-radius:12px;padding:16px;min-height:200px}
-.panel h3{margin:0 0 12px;color:#72c5ff}
-.muted{color:#9fb2ca;font-size:13px;line-height:1.6}
-.staff{border-top:1px solid #30415e;padding:10px 0;font-size:13px}
-.staff strong{display:block;margin-bottom:4px}
-#activity{max-height:190px;overflow:auto}
-#profile{display:none;margin-top:12px}
-.tag{display:inline-block;background:#244968;color:#8fd3ff;padding:4px 8px;border-radius:5px;font-size:11px;margin:3px 0}
-footer{text-align:center;color:#71849e;padding:20px;font-size:11px}
-@media(max-width:800px){.layout{grid-template-columns:1fr}.panel{min-height:unset}}
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif}
+header{padding:15px 20px;background:#17243a;display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0;color:#55c9ff}
+main{display:grid;grid-template-columns:1fr 320px;min-height:calc(100vh - 60px)}
+#world{position:relative;min-height:650px;background:#b8d6df;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+#panel{padding:18px;background:#17243a;overflow:auto}
+.card{background:#243550;padding:13px;border-radius:12px;margin-bottom:12px}
+button{border:0;border-radius:8px;padding:10px 13px;background:#159bd0;color:white;cursor:pointer;margin:4px 2px}
+button:hover{background:#087aaa}
+input,textarea{width:100%;padding:11px;border-radius:7px;border:0;margin:7px 0;background:#edf4fa;color:#17243a}
+.small{font-size:12px;color:#b8c9dc}
+.status{color:#79e5aa;font-size:13px}
+#staffList button{width:100%;text-align:left;background:#304968}
+@media(max-width:750px){
+ main{grid-template-columns:1fr}
+ #world{height:60vh;min-height:420px}
+ #panel{min-height:400px}
+}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">ALDAV <small>SINERGI CREATIVE</small></div>
-  <div class="status">● VIRTUAL OFFICE ONLINE</div>
+  <h2>ALDAV VIRTUAL OFFICE</h2>
+  <span>3D SIMULATION | DIREKTUR</span>
 </header>
 
 <main>
-  <h2>🏢 Kantor Virtual ALDAV</h2>
-  <p class="muted">Pusat kendali operasional — Pixel Isometric Edition</p>
-
-  <div class="toolbar">
-    <button class="primary" onclick="startOffice()">▶ Mulai Aktivitas</button>
-    <button onclick="holdMeeting()">👥 Panggil Rapat</button>
-    <button onclick="sendHome()">↩ Kembali Bekerja</button>
-    <button onclick="togglePause()" id="pauseBtn">Ⅱ Jeda</button>
-  </div>
-
-  <div class="layout">
-    <section class="stage">
-      <canvas id="office" width="900" height="650"></canvas>
-      <p class="muted">Klik karakter pegawai di dalam kantor untuk melihat profilnya.</p>
-    </section>
-
-    <aside>
-      <section class="panel">
-        <h3>📋 Pusat Kendali Direktur</h3>
-        <div class="tag">6 Pegawai Virtual</div>
-        <div class="tag">Pixel Isometric</div>
-        <div class="tag">Anggaran Rp0</div>
-        <div id="profile">
-          <hr style="border-color:#30415e">
-          <h3 id="pName"></h3>
-          <div class="muted" id="pRole"></div>
-          <p class="muted" id="pTask"></p>
-          <button onclick="closeProfile()">Tutup Profil</button>
-        </div>
-      </section>
-
-      <section class="panel" style="margin-top:14px">
-        <h3>👨‍💻 Tim ALDAV</h3>
-        <div id="staffList"></div>
-      </section>
-
-      <section class="panel" style="margin-top:14px">
-        <h3>📡 Aktivitas Kantor</h3>
-        <div id="activity" class="muted">Kantor siap beroperasi.</div>
-      </section>
-    </aside>
-  </div>
+  <section id="world"></section>
+  <aside id="panel">
+    <h2>Ruang Kendali Direktur</h2>
+    <p class="small">Pilih pegawai untuk memberikan perintah kerja.</p>
+    <div id="staffList"></div>
+    <div class="card">
+      <h3 id="personName">Pilih Pegawai</h3>
+      <p id="personRole" class="small">Belum ada pegawai dipilih.</p>
+      <label>Perintah kerja Direktur</label>
+      <textarea id="taskInput" rows="4" placeholder="Tuliskan tugas yang harus dikerjakan..."></textarea>
+      <button onclick="assignTask()">Kirim Perintah</button>
+      <div id="taskMessage" class="small"></div>
+    </div>
+    <div class="card">
+      <h3>Daftar Pekerjaan</h3>
+      <div id="taskList">Belum ada pekerjaan.</div>
+    </div>
+    <div class="card">
+      <h3>Kontrol Kantor</h3>
+      <button onclick="callMeeting()">Panggil Rapat</button>
+      <button onclick="returnToDesk()">Kembali ke Meja</button>
+    </div>
+    <p class="small">Catatan: simulasi gerak dan tugas lokal di browser. Belum terhubung ke AI mandiri atau database online.</p>
+  </aside>
 </main>
 
-<footer>ALDAV SINERGI CREATIVE · VIRTUAL OFFICE · VERSI 1.0</footer>
+<script type="module">
+import * as THREE from 'three';
 
-<script>
-const canvas=document.getElementById("office");
-const ctx=canvas.getContext("2d");
-ctx.imageSmoothingEnabled=false;
+const world = document.getElementById('world');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xb8d6df);
 
-const staff=[
- {id:0,name:"Andi Setiawan",role:"AI Manager",color:"#e9b36d",shirt:"#2368bd",x:5,y:3,task:"Mengawasi operasional ALDAV",home:[5,3]},
- {id:1,name:"Rizky Pratama",role:"AI Designer",color:"#d9a078",shirt:"#a54cc5",x:2,y:2,task:"Mengerjakan desain grafis",home:[2,2]},
- {id:2,name:"Dimas Ardiansyah",role:"AI Video Creator",color:"#d8a06f",shirt:"#dc5757",x:8,y:2,task:"Mengerjakan video promosi",home:[8,2]},
- {id:3,name:"Siti Nurhaliza",role:"AI Content Writer",color:"#e7b58d",shirt:"#d36b9d",x:2,y:6,task:"Menyusun konten kreatif",home:[2,6]},
- {id:4,name:"Budi Santoso",role:"AI Marketing",color:"#bd885d",shirt:"#329b79",x:8,y:6,task:"Menganalisis peluang pemasaran",home:[8,6]},
- {id:5,name:"Dewi Anggraini",role:"AI Administrator",color:"#e7b995",shirt:"#d69b35",x:5,y:6,task:"Mengelola administrasi",home:[5,6]}
+const camera = new THREE.PerspectiveCamera(
+  42, world.clientWidth/world.clientHeight, 0.1, 100
+);
+camera.position.set(12,15,18);
+camera.lookAt(0,0,0);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(world.clientWidth,world.clientHeight);
+renderer.shadowMap.enabled = true;
+world.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x71849a,2));
+const sun = new THREE.DirectionalLight(0xffffff,2.2);
+sun.position.set(-5,12,8);
+sun.castShadow=true;
+scene.add(sun);
+
+// Lantai kantor
+const floor = new THREE.Mesh(
+ new THREE.BoxGeometry(18,.3,13),
+ new THREE.MeshStandardMaterial({color:0xe2e8ef})
+);
+floor.position.y=-.2;
+floor.receiveShadow=true;
+scene.add(floor);
+
+// Dinding belakang dan samping
+function wall(w,h,d,x,y,z,color){
+ const m=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),
+  new THREE.MeshStandardMaterial({color})
+ );
+ m.position.set(x,y,z);
+ scene.add(m);
+}
+wall(18,3,.25,0,1.4,-6.5,0x718ca5);
+wall(.25,3,13,-9,1.4,0,0x91a9bc);
+
+// Karpet tengah
+const carpet=new THREE.Mesh(
+ new THREE.BoxGeometry(5,.08,3),
+ new THREE.MeshStandardMaterial({color:0x77b7ce})
+);
+carpet.position.set(0,.02,1);
+scene.add(carpet);
+
+// Meja dan kursi
+function makeDesk(x,z,color){
+ const group=new THREE.Group();
+ const top=new THREE.Mesh(
+  new THREE.BoxGeometry(2,.18,1),
+  new THREE.MeshStandardMaterial({color})
+ );
+ top.position.y=1.15;
+ group.add(top);
+ const legs=new THREE.Mesh(
+  new THREE.BoxGeometry(1.7,.95,.8),
+  new THREE.MeshStandardMaterial({color:0x586b7c})
+ );
+ legs.position.y=.55;
+ group.add(legs);
+ const screen=new THREE.Mesh(
+  new THREE.BoxGeometry(.8,.55,.08),
+  new THREE.MeshStandardMaterial({color:0x25394d})
+ );
+ screen.position.set(0,1.55,-.25);
+ group.add(screen);
+ group.position.set(x,0,z);
+ scene.add(group);
+}
+
+const staffData=[
+ {name:"Andi Setiawan",role:"AI Manager",color:0x2376d2,x:0,z:-3},
+ {name:"Rizky Pratama",role:"AI Designer",color:0x18a77b,x:-5,z:-3},
+ {name:"Dimas Ardiansyah",role:"AI Video Creator",color:0xd36c38,x:5,z:-3},
+ {name:"Siti Nurhaliza",role:"AI Content Writer",color:0xc15eae,x:-5,z:3},
+ {name:"Budi Santoso",role:"AI Marketing",color:0xdaa735,x:5,z:3},
+ {name:"Dewi Anggraini",role:"AI Administrator",color:0x2cabbc,x:0,z:4}
 ];
 
-const stations=[
- {x:5,y:3,label:"MANAGER",color:"#315b85"},
- {x:2,y:2,label:"DESIGN",color:"#65417d"},
- {x:8,y:2,label:"VIDEO",color:"#854343"},
- {x:2,y:6,label:"CONTENT",color:"#814565"},
- {x:8,y:6,label:"MARKETING",color:"#326d59"},
- {x:5,y:6,label:"ADMIN",color:"#80632e"}
-];
+const employees=[];
+const tasks=[];
+let selected=null;
 
-let running=true,meeting=false,last=0,selected=-1;
-const tileW=58,tileH=29,originX=450,originY=105;
-let activity=[];
+function makePerson(data){
+ const person=new THREE.Group();
+ const material=new THREE.MeshStandardMaterial({color:data.color});
+ const skin=new THREE.MeshStandardMaterial({color:0xe9b995});
+ const dark=new THREE.MeshStandardMaterial({color:0x28384b});
 
-function iso(x,y){
- return {x:originX+(x-y)*tileW/2,y:originY+(x+y)*tileH/2};
-}
-function polygon(points,fill,stroke){
- ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);
- points.slice(1).forEach(p=>ctx.lineTo(p[0],p[1]));
- ctx.closePath();ctx.fillStyle=fill;ctx.fill();
- if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}
-}
-function log(msg){
- activity.unshift("• "+msg);
- activity=activity.slice(0,12);
- document.getElementById("activity").innerHTML=activity.join("<br>");
-}
-function drawTile(x,y){
- let p=iso(x,y);
- polygon([[p.x,p.y],[p.x+tileW/2,p.y+tileH/2],
- [p.x,p.y+tileH],[p.x-tileW/2,p.y+tileH/2]],
- ((x+y)%2===0)?"#304b50":"#294248","#47636a");
-}
-function drawRoom(){
- ctx.fillStyle="#1c2c42";ctx.fillRect(0,0,900,650);
- // lantai isometrik
- for(let y=0;y<9;y++)for(let x=0;x<11;x++)drawTile(x,y);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(.65,.85,.38),material);
+ body.position.y=1.1;
+ person.add(body);
 
- // dinding belakang
- polygon([[160,90],[450,15],[740,90],[450,165]],"#344d6c","#6685a4");
- // label ruangan
- ctx.fillStyle="#d8eaff";ctx.font="bold 12px Arial";
- ctx.textAlign="center";
- ctx.fillText("ALDAV SINERGI CREATIVE",450,70);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),skin);
+ head.position.y=1.75;
+ person.add(head);
 
- stations.forEach(s=>{
-   let p=iso(s.x,s.y);
-   // meja
-   ctx.fillStyle="#172a40";
-   ctx.fillRect(p.x-22,p.y-9,44,19);
-   ctx.fillStyle=s.color;
-   ctx.fillRect(p.x-25,p.y-15,50,10);
-   ctx.fillStyle="#b9d4e8";
-   ctx.fillRect(p.x-8,p.y-27,16,11);
-   ctx.fillStyle="#dbeeff";
-   ctx.font="bold 9px Arial";
-   ctx.fillText(s.label,p.x,p.y-35);
- });
- // tanaman
- [[1,4],[9,4],[5,8]].forEach(([x,y])=>{
-   let p=iso(x,y);
-   ctx.fillStyle="#9a6b42";ctx.fillRect(p.x-7,p.y-7,14,10);
-   ctx.fillStyle="#45b66c";ctx.fillRect(p.x-8,p.y-25,16,18);
-   ctx.fillRect(p.x-14,p.y-19,7,9);
- });
-}
-function drawCharacter(s){
- let p=iso(s.x,s.y);
- let bob=Math.sin(performance.now()/130+s.id)*2;
- let moving=s.moving;
- // bayangan
- ctx.fillStyle="#15242a";ctx.fillRect(p.x-10,p.y+4,20,5);
- // kaki
- ctx.fillStyle="#293b53";
- let step=moving?Math.sin(performance.now()/65+s.id)*3:0;
- ctx.fillRect(p.x-7,p.y-2+step,5,10);
- ctx.fillRect(p.x+2,p.y-2-step,5,10);
- // badan
- ctx.fillStyle=s.shirt;
- ctx.fillRect(p.x-10,p.y-20+bob,20,20);
- // kepala
- ctx.fillStyle=s.color;
- ctx.fillRect(p.x-8,p.y-34+bob,16,14);
- // rambut
- ctx.fillStyle="#382b29";
- ctx.fillRect(p.x-9,p.y-36+bob,18,5);
- // mata
- ctx.fillStyle="#252525";
- ctx.fillRect(p.x-4,p.y-29+bob,2,2);
- ctx.fillRect(p.x+3,p.y-29+bob,2,2);
- // penanda terpilih
- if(selected===s.id){
-  ctx.strokeStyle="#ffe66b";ctx.lineWidth=2;
-  ctx.strokeRect(p.x-14,p.y-40,28,49);
+ const hair=new THREE.Mesh(
+  new THREE.SphereGeometry(.3,12,8,0,Math.PI*2,0,Math.PI*.55),dark
+ );
+ hair.position.y=1.83;
+ person.add(hair);
+
+ const armGeo=new THREE.BoxGeometry(.19,.65,.2);
+ for(const side of [-1,1]){
+  const arm=new THREE.Mesh(armGeo,material);
+  arm.position.set(side*.43,1.12,0);
+  person.add(arm);
+  const leg=new THREE.Mesh(
+   new THREE.BoxGeometry(.23,.65,.25),dark
+  );
+  leg.position.set(side*.17,.4,0);
+  person.add(leg);
  }
- ctx.fillStyle="#fff";
- ctx.font="10px Arial";
- ctx.textAlign="center";
- ctx.fillText(s.name.split(" ")[0],p.x,p.y+19);
+ person.position.set(data.x,0,data.z);
+ person.userData={...data,target:null,working:false,phase:Math.random()*6};
+ person.traverse(o=>{if(o.isMesh)o.castShadow=true});
+ scene.add(person);
+ employees.push(person);
+ return person;
 }
-function draw(){
- drawRoom();
- staff.slice().sort((a,b)=>(a.x+a.y)-(b.x+b.y)).forEach(drawCharacter);
- if(meeting){
-   ctx.fillStyle="#ffe68b";ctx.font="bold 15px Arial";
-   ctx.textAlign="center";ctx.fillText("RAPAT TIM ALDAV",450,590);
- }
-}
-function moveToward(s,target){
- let dx=target[0]-s.x,dy=target[1]-s.y;
- let d=Math.hypot(dx,dy);
- if(d<0.035){s.x=target[0];s.y=target[1];s.moving=false;return true;}
- s.moving=true;
- s.x+=dx/d*0.018;
- s.y+=dy/d*0.018;
- return false;
-}
-function update(){
- if(running){
-   staff.forEach(s=>{
-     if(!s.target){
-       if(meeting)s.target=[5,4];
-       else if(Math.random()<0.004){
-         let nx=Math.max(1,Math.min(9,s.home[0]+Math.round(Math.random()*2-1)));
-         let ny=Math.max(1,Math.min(7,s.home[1]+Math.round(Math.random()*2-1)));
-         s.target=[nx,ny];
-       }else s.target=s.home;
-     }
-     if(moveToward(s,s.target)){
-       if(meeting){s.target=[5,4];}
-       else if(s.target!==s.home)s.target=s.home;
-     }
-   });
- }
- draw();
- requestAnimationFrame(update);
-}
-function startOffice(){
- running=true;meeting=false;
- staff.forEach(s=>{s.target=s.home;s.task="Menjalankan tugas divisi";});
- log("Aktivitas kantor dimulai.");
-}
-function holdMeeting(){
- meeting=true;
- staff.forEach(s=>{s.target=[5,4];s.task="Mengikuti rapat tim";});
- log("Direktur memanggil seluruh tim untuk rapat.");
-}
-function sendHome(){
- meeting=false;
- staff.forEach(s=>{s.target=s.home;s.task="Kembali ke meja kerja";});
- log("Seluruh pegawai kembali ke area kerja.");
-}
-function togglePause(){
- running=!running;
- document.getElementById("pauseBtn").textContent=running?"Ⅱ Jeda":"▶ Lanjut";
- log(running?"Simulasi dilanjutkan.":"Simulasi dijeda.");
-}
-function openProfile(s){
- selected=s.id;
- document.getElementById("profile").style.display="block";
- document.getElementById("pName").textContent=s.name;
- document.getElementById("pRole").textContent=s.role;
- document.getElementById("pTask").textContent="Aktivitas: "+s.task;
-}
-function closeProfile(){
- selected=-1;
- document.getElementById("profile").style.display="none";
-}
-canvas.addEventListener("click",e=>{
- const r=canvas.getBoundingClientRect();
- const mx=(e.clientX-r.left)*canvas.width/r.width;
- const my=(e.clientY-r.top)*canvas.height/r.height;
- let found=null,best=Infinity;
- staff.forEach(s=>{
-   let p=iso(s.x,s.y);
-   let d=Math.hypot(mx-p.x,my-(p.y-15));
-   if(d<25&&d<best){best=d;found=s;}
- });
- if(found)openProfile(found);
+
+staffData.forEach((p,i)=>{
+ makeDesk(p.x,p.z,0xc39b70);
+ const person=makePerson(p);
+ const button=document.createElement('button');
+ button.textContent=p.name+" — "+p.role;
+ button.onclick=()=>selectPerson(person);
+ document.getElementById('staffList').appendChild(button);
 });
-document.getElementById("staffList").innerHTML=staff.map(s=>
- `<div class="staff"><strong>${s.name}</strong><span class="muted">${s.role}</span></div>`
-).join("");
-log("Enam pegawai virtual siap.");
-update();
+
+function selectPerson(person){
+ selected=person;
+ document.getElementById('personName').textContent=person.userData.name;
+ document.getElementById('personRole').textContent=person.userData.role;
+ document.getElementById('taskMessage').textContent="Pegawai siap menerima perintah.";
+}
+
+window.assignTask=function(){
+ if(!selected){
+  alert("Pilih pegawai terlebih dahulu.");
+  return;
+ }
+ const description=document.getElementById('taskInput').value.trim();
+ if(!description){
+  alert("Tuliskan perintah kerja terlebih dahulu.");
+  return;
+ }
+ const task={
+  employee:selected.userData.name,
+  description,
+  status:"Menunggu"
+ };
+ tasks.push(task);
+ selected.userData.target=new THREE.Vector3(
+  selected.userData.x,0,selected.userData.z+.8
+ );
+ selected.userData.working=true;
+ renderTasks();
+ document.getElementById('taskInput').value="";
+ document.getElementById('taskMessage').textContent="Perintah sudah masuk ke daftar kerja.";
+};
+
+function renderTasks(){
+ const box=document.getElementById('taskList');
+ box.innerHTML="";
+ tasks.forEach((t,i)=>{
+  const item=document.createElement('div');
+  item.className="card";
+  const name=document.createElement('b');
+  name.textContent=t.employee;
+  const desc=document.createElement('p');
+  desc.textContent=t.description;
+  const status=document.createElement('p');
+  status.className="status";
+  status.textContent="Status: "+t.status;
+  const done=document.createElement('button');
+  done.textContent="Tandai Selesai";
+  done.onclick=()=>{
+   t.status="Selesai";
+   renderTasks();
+  };
+  item.append(name,desc,status,done);
+  box.appendChild(item);
+ });
+ if(!tasks.length)box.textContent="Belum ada pekerjaan.";
+}
+
+window.callMeeting=function(){
+ employees.forEach((p,i)=>{
+  p.userData.target=new THREE.Vector3(
+   (i%3-1)*1.5,0,1+(Math.floor(i/3)-.5)*1.5
+  );
+  p.userData.working=false;
+ });
+};
+
+window.returnToDesk=function(){
+ employees.forEach(p=>{
+  p.userData.target=new THREE.Vector3(
+   p.userData.x,0,p.userData.z
+  );
+ });
+};
+
+const raycaster=new THREE.Raycaster();
+const mouse=new THREE.Vector2();
+
+renderer.domElement.addEventListener('click',event=>{
+ const rect=renderer.domElement.getBoundingClientRect();
+ mouse.x=((event.clientX-rect.left)/rect.width)*2-1;
+ mouse.y=-((event.clientY-rect.top)/rect.height)*2+1;
+ raycaster.setFromCamera(mouse,camera);
+ const meshes=[];
+ employees.forEach(p=>p.traverse(o=>{if(o.isMesh)meshes.push(o)}));
+ const hits=raycaster.intersectObjects(meshes);
+ if(hits.length){
+  let obj=hits[0].object;
+  while(obj.parent&&!employees.includes(obj))obj=obj.parent;
+  if(employees.includes(obj))selectPerson(obj);
+ }
+});
+
+function animate(){
+ requestAnimationFrame(animate);
+ const time=performance.now()*.004;
+ employees.forEach(p=>{
+  const data=p.userData;
+  if(data.target){
+   const dx=data.target.x-p.position.x;
+   const dz=data.target.z-p.position.z;
+   const distance=Math.hypot(dx,dz);
+   if(distance>.08){
+    p.position.x+=dx*.025;
+    p.position.z+=dz*.025;
+    p.rotation.y=Math.atan2(dx,dz);
+    p.children.forEach((part,i)=>{
+     if(i>=4)part.rotation.x=Math.sin(time*3+i)*.35;
+    });
+   }else{
+    data.target=null;
+   }
+  }
+  if(data.working){
+   p.position.y=Math.abs(Math.sin(time*2))*.035;
+  }else{
+   p.position.y=0;
+  }
+ });
+ renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+ const w=world.clientWidth,h=world.clientHeight;
+ camera.aspect=w/h;
+ camera.updateProjectionMatrix();
+ renderer.setSize(w,h);
+});
 </script>
 </body>
 </html>
