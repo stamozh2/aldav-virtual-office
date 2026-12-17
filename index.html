@@ -148,12 +148,12 @@ function makeDesk(x,z,color){
 }
 
 const staffData=[
- {name:"Andi Setiawan",role:"AI Manager",color:0x2376d2,x:0,z:-3},
- {name:"Rizky Pratama",role:"AI Designer",color:0x18a77b,x:-5,z:-3},
- {name:"Dimas Ardiansyah",role:"AI Video Creator",color:0xd36c38,x:5,z:-3},
- {name:"Siti Nurhaliza",role:"AI Content Writer",color:0xc15eae,x:-5,z:3},
- {name:"Budi Santoso",role:"AI Marketing",color:0xdaa735,x:5,z:3},
- {name:"Dewi Anggraini",role:"AI Administrator",color:0x2cabbc,x:0,z:4}
+ {name:"Andi Setiawan",role:"AI Manager",gender:"Laki-laki",style:"Jas biru, rambut pendek, berkacamata",color:0x2376d2,x:0,z:-3},
+ {name:"Rizky Pratama",role:"AI Designer",gender:"Laki-laki",style:"Rambut modern, busana kreatif hijau",color:0x18a77b,x:-5,z:-3},
+ {name:"Dimas Ardiansyah",role:"AI Video Creator",gender:"Laki-laki",style:"Rambut sedikit panjang, jaket kreatif",color:0xd36c38,x:5,z:-3},
+ {name:"Siti Nurhaliza",role:"AI Content Writer",gender:"Perempuan",style:"Kerudung ungu muda dan busana formal",color:0xc15eae,x:-5,z:3},
+ {name:"Budi Santoso",role:"AI Marketing",gender:"Laki-laki",style:"Rambut rapi, kemeja profesional",color:0xdaa735,x:5,z:3},
+ {name:"Dewi Anggraini",role:"AI Administrator",gender:"Perempuan",style:"Rambut panjang rapi, berkacamata, busana kantor",color:0x2cabbc,x:0,z:4}
 ];
 
 const employees=[];
@@ -165,6 +165,9 @@ function makePerson(data){
  const mat=(color,roughness=.82)=>new THREE.MeshStandardMaterial({color,roughness});
  const skin=mat(0xe8b995), skinShadow=mat(0xd79d79);
  const jacket=mat(data.color), shirt=mat(0xf4f7fb), pants=mat(0x26384d);
+ const isWoman=data.gender==='Perempuan';
+ const isSiti=data.name==='Siti Nurhaliza';
+ const hijab=mat(0x9b78c9), hijabShade=mat(0x7657a7);
  const hair=mat(0x30251f), hairLight=mat(0x493326), shoes=mat(0x182334);
  const eyeWhite=mat(0xffffff), eye=mat(0x20252d), mouth=mat(0x8e4c4c);
  const tie=mat(0x17375f), accent=mat(0xd7e7f5);
@@ -176,7 +179,12 @@ function makePerson(data){
  }
  const sphere=(r,w=18,h=14)=>new THREE.SphereGeometry(r,w,h);
  // Torso: rounded jacket, shirt front and collar
- part(new THREE.CapsuleGeometry(.34,.57,6,14),jacket,person,0,1.18,0,[1,.98,.72]);
+ part(new THREE.CapsuleGeometry(isWoman?.30:.36,.57,6,14),jacket,person,0,1.18,0,isWoman?[.94,.98,.76]:[1.08,.98,.76]);
+ if(isWoman){
+  part(new THREE.SphereGeometry(.29,18,14),jacket,person,0,.82,-.005,[1.02,.58,.78]);
+ } else {
+  part(new THREE.SphereGeometry(.34,18,14),jacket,person,0,1.39,0,[1.12,.55,.78]);
+ }
  part(new THREE.BoxGeometry(.29,.54,.035),shirt,person,0,1.22,.255);
  part(new THREE.ConeGeometry(.10,.18,4),shirt,person,-.085,1.57,.25,[1,.75,.45]);
  part(new THREE.ConeGeometry(.10,.18,4),shirt,person,.085,1.57,.25,[1,.75,.45]);
@@ -191,8 +199,12 @@ function makePerson(data){
  part(sphere(.285,24,18),skin,person,0,1.91,.015,[.96,1.08,.92]);
  // Hair cap and back hair; long hair for the two women
  part(new THREE.SphereGeometry(.30,24,16,0,Math.PI*2,0,Math.PI*.56),hair,person,0,2.035,0,[1.03,1,1]);
- const isWoman=data.name==='Siti Nurhaliza'||data.name==='Dewi Anggraini';
- if(isWoman){
+ if(isSiti){
+  // Kerudung menutup rambut dan membingkai wajah Siti.
+  part(new THREE.SphereGeometry(.315,24,18),hijab,person,0,2.025,-.005,[1.08,1.12,1.02]);
+  part(new THREE.CapsuleGeometry(.19,.28,6,12),hijab,person,0,1.78,-.035,[1.12,1.12,.82]);
+  part(new THREE.ConeGeometry(.24,.48,16),hijabShade,person,0,1.55,-.015,[1.05,1,.8]);
+ }else if(isWoman){
   part(new THREE.SphereGeometry(.305,18,14),hair,person,0,1.87,-.105,[1.02,1.18,.78]);
   for(const side of [-1,1])part(new THREE.CapsuleGeometry(.075,.34,5,10),hair,person,side*.255,1.78,-.015,[1,1,.9]);
  }else{
@@ -233,6 +245,7 @@ function makePerson(data){
   }
   part(new THREE.BoxGeometry(.055,.012,.012),tie,person,0,1.94,.302);
  }
+ person.scale.set(isWoman?.96:1.04,isWoman?.98:1.06,1);
  person.position.set(data.x,0,data.z);
  person.userData={...data,target:null,working:false,phase:Math.random()*6,parts:{arms,legs}};
  scene.add(person); employees.push(person); return person;
@@ -250,7 +263,7 @@ staffData.forEach((p,i)=>{
 function selectPerson(person){
  selected=person;
  document.getElementById('personName').textContent=person.userData.name;
- document.getElementById('personRole').textContent=person.userData.role;
+ document.getElementById('personRole').textContent=person.userData.role+' | '+person.userData.gender+' | '+person.userData.style;
  document.getElementById('taskMessage').textContent="Pegawai siap menerima perintah.";
 }
 
