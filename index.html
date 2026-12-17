@@ -160,45 +160,94 @@ const employees=[];
 const tasks=[];
 let selected=null;
 
+
 function makePerson(data){
  const person=new THREE.Group();
- const material=new THREE.MeshStandardMaterial({color:data.color});
- const skin=new THREE.MeshStandardMaterial({color:0xe9b995});
- const dark=new THREE.MeshStandardMaterial({color:0x28384b});
 
- const body=new THREE.Mesh(new THREE.BoxGeometry(.65,.85,.38),material);
- body.position.y=1.1;
- person.add(body);
+ const skin=new THREE.MeshStandardMaterial({color:0xe8b48f});
+ const shirt=new THREE.MeshStandardMaterial({color:data.color});
+ const pants=new THREE.MeshStandardMaterial({color:0x26384d});
+ const hair=new THREE.MeshStandardMaterial({color:0x30251f});
+ const shoes=new THREE.MeshStandardMaterial({color:0x171d28});
+ const white=new THREE.MeshStandardMaterial({color:0xffffff});
+ const black=new THREE.MeshStandardMaterial({color:0x242424});
 
- const head=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),skin);
- head.position.y=1.75;
- person.add(head);
-
- const hair=new THREE.Mesh(
-  new THREE.SphereGeometry(.3,12,8,0,Math.PI*2,0,Math.PI*.55),dark
- );
- hair.position.y=1.83;
- person.add(hair);
-
- const armGeo=new THREE.BoxGeometry(.19,.65,.2);
- for(const side of [-1,1]){
-  const arm=new THREE.Mesh(armGeo,material);
-  arm.position.set(side*.43,1.12,0);
-  person.add(arm);
-  const leg=new THREE.Mesh(
-   new THREE.BoxGeometry(.23,.65,.25),dark
-  );
-  leg.position.set(side*.17,.4,0);
-  person.add(leg);
+ function part(geo,mat,parent,x,y,z){
+  const mesh=new THREE.Mesh(geo,mat);
+  mesh.position.set(x,y,z);
+  mesh.castShadow=true;
+  parent.add(mesh);
+  return mesh;
  }
+
+ // Badan
+ part(new THREE.CapsuleGeometry(.34,.65,6,12),shirt,person,0,1.18,0);
+
+ // Leher
+ part(new THREE.CylinderGeometry(.12,.12,.2,12),skin,person,0,1.68,0);
+
+ // Kepala dan rambut
+ part(new THREE.SphereGeometry(.29,20,16),skin,person,0,1.88,.015);
+ part(
+  new THREE.SphereGeometry(.305,20,12,0,Math.PI*2,0,Math.PI*.57),
+  hair,person,0,1.98,0
+ );
+
+ // Mata, telinga, hidung, mulut
+ for(const side of [-1,1]){
+  part(new THREE.SphereGeometry(.045,10,8),white,person,side*.105,1.91,.268);
+  part(new THREE.SphereGeometry(.021,8,8),black,person,side*.105,1.91,.306);
+  part(new THREE.SphereGeometry(.07,10,8),skin,person,side*.29,1.87,0);
+ }
+
+ part(new THREE.SphereGeometry(.045,10,8),skin,person,0,1.83,.29);
+ part(new THREE.BoxGeometry(.10,.025,.025),black,person,0,1.75,.278);
+
+ // Kaki
+ const legs=[];
+ for(const side of [-1,1]){
+  const pivot=new THREE.Group();
+  pivot.position.set(side*.17,.66,0);
+  person.add(pivot);
+
+  part(new THREE.CapsuleGeometry(.14,.43,5,10),pants,pivot,0,-.22,0);
+  part(new THREE.BoxGeometry(.19,.12,.32),shoes,pivot,0,-.48,.09);
+  legs.push(pivot);
+ }
+
+ // Tangan
+ const arms=[];
+ for(const side of [-1,1]){
+  const pivot=new THREE.Group();
+  pivot.position.set(side*.36,1.43,0);
+  person.add(pivot);
+
+  part(new THREE.CapsuleGeometry(.105,.34,4,10),shirt,pivot,0,-.22,0);
+
+  const elbow=new THREE.Group();
+  elbow.position.y=-.43;
+  pivot.add(elbow);
+
+  part(new THREE.CapsuleGeometry(.085,.32,4,10),skin,elbow,0,-.20,0);
+  part(new THREE.SphereGeometry(.09,10,8),skin,elbow,0,-.43,.015);
+
+  arms.push({pivot,elbow});
+ }
+
  person.position.set(data.x,0,data.z);
- person.userData={...data,target:null,working:false,phase:Math.random()*6};
- person.traverse(o=>{if(o.isMesh)o.castShadow=true});
+
+ person.userData={
+  ...data,
+  target:null,
+  working:false,
+  phase:Math.random()*6,
+  parts:{arms,legs}
+ };
+
  scene.add(person);
  employees.push(person);
  return person;
 }
-
 staffData.forEach((p,i)=>{
  makeDesk(p.x,p.z,0xc39b70);
  const person=makePerson(p);
