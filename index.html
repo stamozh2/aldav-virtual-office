@@ -359,6 +359,9 @@ window.callMeeting=function(){
 
 window.returnToDesk=function(){
  employees.forEach(p=>{
+  // Tandai pegawai sedang kembali; setelah tiba, pose duduk dan mengetik aktif.
+  p.userData.returningToDesk=true;
+  p.userData.working=false;
   p.userData.target=new THREE.Vector3(
    p.userData.x,0,p.userData.z+1.12
   );
@@ -405,6 +408,14 @@ function animate(){
     p.rotation.y=Math.atan2(dx,dz);
    }else{
     data.target=null;
+    if(data.returningToDesk){
+     // Kunci posisi tepat di depan laptop dan arahkan wajah ke layar.
+     p.position.x=data.x;
+     p.position.z=data.z+1.12;
+     p.rotation.y=2.72;
+     data.returningToDesk=false;
+     data.working=true;
+    }
    }
   }
 
