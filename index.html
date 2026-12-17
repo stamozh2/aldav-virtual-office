@@ -144,12 +144,39 @@ function makeDesk(x,z,color){
  );
  legs.position.y=.55;
  group.add(legs);
- const screen=new THREE.Mesh(
-  new THREE.BoxGeometry(.8,.55,.08),
-  new THREE.MeshStandardMaterial({color:0x25394d})
+ // Laptop di atas meja: alas, keyboard, trackpad, engsel, dan layar terbuka.
+ const laptop=new THREE.Group();
+ const laptopBody=new THREE.Mesh(
+  new THREE.BoxGeometry(.82,.055,.55),
+  new THREE.MeshStandardMaterial({color:0x9aa9b8,metalness:.55,roughness:.38})
  );
- screen.position.set(0,1.55,-.25);
- group.add(screen);
+ laptopBody.position.set(0,1.27,-.12); laptop.add(laptopBody);
+ const keyboard=new THREE.Mesh(
+  new THREE.BoxGeometry(.67,.012,.29),
+  new THREE.MeshStandardMaterial({color:0x263545,roughness:.7})
+ );
+ keyboard.position.set(0,1.305,-.19); laptop.add(keyboard);
+ const trackpad=new THREE.Mesh(
+  new THREE.BoxGeometry(.20,.009,.12),
+  new THREE.MeshStandardMaterial({color:0xc5d0d9,metalness:.25,roughness:.5})
+ );
+ trackpad.position.set(0,1.306,.035); laptop.add(trackpad);
+ const hinge=new THREE.Mesh(
+  new THREE.BoxGeometry(.76,.035,.035),
+  new THREE.MeshStandardMaterial({color:0x657789,metalness:.55,roughness:.4})
+ );
+ hinge.position.set(0,1.31,-.39); laptop.add(hinge);
+ const laptopScreen=new THREE.Mesh(
+  new THREE.BoxGeometry(.78,.48,.045),
+  new THREE.MeshStandardMaterial({color:0x26394c,metalness:.25,roughness:.35})
+ );
+ laptopScreen.position.set(0,1.53,-.405); laptopScreen.rotation.x=-.12; laptop.add(laptopScreen);
+ const display=new THREE.Mesh(
+  new THREE.BoxGeometry(.70,.395,.012),
+  new THREE.MeshStandardMaterial({color:0x48b9df,emissive:0x123b55,emissiveIntensity:.55,roughness:.3})
+ );
+ display.position.set(0,1.535,-.377); display.rotation.x=-.12; laptop.add(display);
+ group.add(laptop);
  group.position.set(x,0,z);
  scene.add(group);
 }
